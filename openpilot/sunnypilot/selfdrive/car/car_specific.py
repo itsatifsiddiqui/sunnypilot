@@ -24,7 +24,7 @@ class CarSpecificEventsSP:
 
     self.low_speed_alert = False
 
-  def update(self, CS: structs.CarState, events: Events):
+  def update(self, CS: structs.CarState, CS_SP: structs.CarStateSP, events: Events):
     events_sp = EventsSP()
 
     if self.CP.brand == 'chrysler':
@@ -47,5 +47,9 @@ class CarSpecificEventsSP:
         if CS.cruiseState.standstill and not CS.brakePressed and self.CP_SP.enableGasInterceptor:
           if events.has(EventName.resumeRequired):
             events.remove(EventName.resumeRequired)
+
+    elif self.CP.brand == 'byd':
+      if CS_SP.cameraUnavailable:
+        events_sp.add(EventNameSP.cameraUnavailable)
 
     return events_sp
