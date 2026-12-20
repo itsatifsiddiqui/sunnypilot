@@ -56,10 +56,12 @@ class ModularAssistiveDrivingSystem:
     self.main_enabled_toggle = self.params.get_bool("MadsMainCruiseAllowed")
     self.steering_mode_on_brake = read_steering_mode_param(self.CP, self.CP_SP, self.params)
     self.unified_engagement_mode = self.params.get_bool("MadsUnifiedEngagementMode")
+    self.lkas_cancels_cruise = self.params.get_bool("MadsLkasCancelsCruise")
 
   def read_params(self):
     self.main_enabled_toggle = self.params.get_bool("MadsMainCruiseAllowed")
     self.unified_engagement_mode = self.params.get_bool("MadsUnifiedEngagementMode")
+    self.lkas_cancels_cruise = self.params.get_bool("MadsLkasCancelsCruise")
 
   def pedal_pressed_non_gas_pressed(self, CS: structs.CarState) -> bool:
     # ignore `pedalPressed` events caused by gas presses
@@ -220,3 +222,9 @@ class ModularAssistiveDrivingSystem:
 
     # Copy of previous SelfdriveD states for MADS events handling
     self.selfdrive.enabled_prev = self.selfdrive.enabled
+
+  def cancel_cruise_on_lkas(self, CS: structs.CarState):
+    # Runs before selfdrived's state machine, so cruise drops on the same LKAS press that turns steering off
+    if self.lkas_cancels_cruise and self.enabled and self.selfdrive.enabled and (CS.cruiseState.available or self.allow_always) and \
+       any(be.type == ButtonType.lkas and be.pressed for be in CS.buttonEvents):
+      self.events.add(EventName.buttonCancel)
