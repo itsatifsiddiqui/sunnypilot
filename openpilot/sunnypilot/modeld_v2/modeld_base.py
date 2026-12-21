@@ -8,5 +8,7 @@ from openpilot.common.params import Params
 
 
 class ModelStateBase:
+  frame_drop_ratio: float = 0.0  # modeld writes it each frame; a joined Jetlink model reads it
+
   def __init__(self):
     self.lat_delay = Params().get("LagdValueCache", return_default=True)
