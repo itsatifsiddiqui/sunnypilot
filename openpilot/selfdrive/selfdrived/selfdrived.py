@@ -524,6 +524,8 @@ class SelfdriveD:
     if CS.gearShifter == car.CarState.GearShifter.park and self.mads.enabled:
       self.events.remove(EventName.canBusMissing)
 
+    self.mads.cancel_cruise_on_lkas(CS)
+
     # Decrement personality on distance button press
     if self.CP.openpilotLongitudinalControl:
       if self.CP.brand == "byd":

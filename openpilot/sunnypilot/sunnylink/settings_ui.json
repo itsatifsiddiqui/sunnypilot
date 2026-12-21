@@ -123,6 +123,17 @@
                   ]
                 },
                 {
+                  "key": "MadsLkasCancelsCruise",
+                  "widget": "toggle",
+                  "title": "LKAS Button Disengages Cruise",
+                  "description": "When steering and cruise are both on, pressing the LKAS button turns off both, not only steering.",
+                  "enablement": [
+                    {
+                      "type": "offroad_only"
+                    }
+                  ]
+                },
+                {
                   "key": "MadsSteeringMode",
                   "widget": "multiple_button",
                   "title": "Steering Mode on Brake Pedal",

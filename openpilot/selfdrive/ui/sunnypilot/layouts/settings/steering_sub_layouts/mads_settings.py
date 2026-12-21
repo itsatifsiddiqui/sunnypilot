@@ -53,6 +53,11 @@ class MadsSettingsLayout(Widget):
       description=MADS_UNIFIED_ENGAGEMENT_MODE_BASE_DESC,
       param="MadsUnifiedEngagementMode"
     )
+    self._lkas_cancels_cruise_toggle = toggle_item_sp(
+      title=lambda: tr("LKAS Button Disengages Cruise"),
+      description=tr("When steering and cruise are both on, pressing the LKAS button turns off both, not only steering."),
+      param="MadsLkasCancelsCruise",
+    )
     self._steering_mode = multiple_button_item_sp(
       param="MadsSteeringMode",
       title=lambda: tr("Steering Mode on Brake Pedal"),
@@ -66,6 +71,7 @@ class MadsSettingsLayout(Widget):
     self.items = [
       self._main_cruise_toggle,
       self._unified_engagement_toggle,
+      self._lkas_cancels_cruise_toggle,
       self._steering_mode,
     ]
 
