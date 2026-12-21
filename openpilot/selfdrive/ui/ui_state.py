@@ -3,6 +3,7 @@ import time
 import threading
 from collections.abc import Callable
 from enum import Enum
+from typing import Any
 from openpilot.cereal import messaging, log
 from opendbc.car.structs import car
 from openpilot.common.filter_simple import FirstOrderFilter
@@ -18,6 +19,7 @@ from openpilot.selfdrive.modeld.helpers import chestnut_compiled
 from openpilot.selfdrive.selfdrived.alertmanager import OFFROAD_ALERTS
 
 from openpilot.selfdrive.ui.sunnypilot.ui_state import UIStateSP, DeviceSP
+from openpilot.sunnypilot import jetlink_adapter
 
 BACKLIGHT_OFFROAD = 65 if HARDWARE.get_device_type() == "mici" else 50
 BACKLIGHT_MIN = 30  # the lowest backlight the display shows properly
@@ -106,6 +108,8 @@ class UIState(UIStateSP):
     self.chestnut_active: bool | None = None
     self.chestnut_loading: bool = False
     self.chestnut_alert: bool = False
+    # jetlink's snapshot from the params pass; None beside a chestnut or without a checkout
+    self.jetlink: Any = None
     self.usb_connected: bool = False
     self.usb_connected_ts: float | None = None
     self.usb_disconnected_ts: float | None = None
@@ -225,7 +229,9 @@ class UIState(UIStateSP):
       if self.started:
         self._started_frame = self.sm.frame
         self.started_time = time.monotonic()
-        self.chestnut_present = self.sm["deviceState"].chestnutPresent or (self.chestnut_compiled and self.usb_connected and not usb_host_connected())
+        # with Jetlink on, the cable is the Jetlink computer, not a chestnut
+        self.chestnut_present = self.sm["deviceState"].chestnutPresent or (self.chestnut_compiled and self.usb_connected and
+                                                                            not usb_host_connected() and not jetlink_adapter.link_on())
 
       for callback in self._offroad_transition_callbacks:
         callback()
@@ -276,6 +282,10 @@ class UIState(UIStateSP):
     self.chestnut_active = self.params.get("ChestnutActive")
     self.chestnut_loading = self.params.get_bool("ChestnutLoading")
     self.chestnut_alert = any(self.params.get(k) is not None for k, a in OFFROAD_ALERTS.items() if k.startswith("Offroad_Chestnut") and a["severity"] >= 0)
+    self.jetlink = None if self.chestnut_present else jetlink_adapter.status()
+    # ADB and the Jetlink link both need the USB-C port
+    if self.jetlink is not None and self.jetlink.holds_port and self.params.get_bool("AdbEnabled"):
+      self.params.put_bool("AdbEnabled", False, block=True)
     now = time.monotonic()
     if cable_connected():
       self.usb_disconnected_ts = None
